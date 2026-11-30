@@ -6,21 +6,28 @@
   <title>2026 冬令營｜手機查詢與兩日報到系統</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f8f5ef;
+      --bg-grad: radial-gradient(circle at top right, #fff4df 0%, #f8f5ef 52%, #eef4f0 100%);
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --primary-soft: #eff6ff;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --border: #e5e7eb;
+      --text: #2c2a29;
+      --muted: #6e675f;
+      --primary: #2d6a62;
+      --primary-hover: #23544e;
+      --primary-soft: #e6f2ef;
+      --accent-warm: #d97724;
+      --accent-warm-soft: #fff1e2;
+      --success: #2b7a4b;
+      --success-bg: #e7f6ec;
+      --success-border: #9ad6b0;
+      --border: #ebe4d8;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
       background: var(--bg);
+      background-image: var(--bg-grad);
+      min-height: 100vh;
       color: var(--text);
       padding: 14px;
     }
@@ -28,19 +35,39 @@
       max-width: 720px;
       margin: 0 auto;
     }
+    .hero-banner {
+      background: linear-gradient(135deg, #2d6a62 0%, #3d857b 65%, #c97b35 140%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(45, 106, 98, 0.16);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
     h1 {
-      font-size: 1.3rem;
+      font-size: 1.32rem;
       margin: 0 0 4px;
+      line-height: 1.35;
     }
     .subtitle {
-      color: var(--muted);
+      color: rgba(255, 255, 255, 0.9);
       font-size: 0.88rem;
-      margin-bottom: 12px;
+      line-height: 1.45;
     }
     .toolbar {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 12px;
       margin-bottom: 14px;
       display: flex;
@@ -49,18 +76,23 @@
       position: sticky;
       top: 8px;
       z-index: 10;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 6px 18px rgba(44, 42, 41, 0.08);
     }
     input[type="search"] {
       width: 100%;
       padding: 12px 14px;
       font-size: 1rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border: 1.5px solid #dfd6c7;
+      background: #fdfbf7;
+      color: var(--text);
+      border-radius: 11px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     input[type="search"]:focus {
       border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(45, 106, 98, 0.14);
     }
     .tabs {
       display: grid;
@@ -69,17 +101,23 @@
     }
     .tab-btn, .refresh-btn {
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
+      border-radius: 11px;
+      border: 1px solid #e2d9c8;
+      background: #faf6ef;
+      color: var(--text);
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover, .refresh-btn:hover {
+      background: #f2eadc;
     }
     .tab-btn.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(45, 106, 98, 0.22);
     }
     .status-bar {
       display: flex;
@@ -93,10 +131,11 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-left: 5px solid var(--primary);
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 3px 10px rgba(44, 42, 41, 0.05);
     }
     .core-header {
       display: flex;
@@ -105,10 +144,10 @@
       gap: 8px;
       padding-bottom: 10px;
       margin-bottom: 10px;
-      border-bottom: 1px dashed var(--border);
+      border-bottom: 1px dashed #e7dfd1;
     }
     .name-line {
-      font-size: 1.15rem;
+      font-size: 1.16rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -117,17 +156,29 @@
     }
     .family-line {
       font-size: 0.88rem;
-      color: #374151;
+      color: #4b453f;
       margin-top: 4px;
     }
-    .badge {
+    .badge-area {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
+      background: var(--accent-warm-soft);
+      color: var(--accent-warm);
+      border: 1px solid #f7d4b2;
+    }
+    .badge-group {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
       background: var(--primary-soft);
       color: var(--primary);
+      border: 1px solid #bfe0d9;
+      white-space: nowrap;
     }
     .info-grid {
       display: grid;
@@ -136,8 +187,14 @@
       font-size: 0.9rem;
       margin-bottom: 12px;
     }
+    .info-item {
+      background: #fcfaf6;
+      border: 1px solid #f1ece1;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
     .info-item .label {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
     }
     .info-item .val {
@@ -151,23 +208,24 @@
       gap: 10px;
     }
     .day-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      border: 1px solid #e6decb;
+      border-radius: 12px;
       padding: 10px;
-      background: #fafafa;
+      background: #fffcf7;
     }
     .day-box.checked {
       background: var(--success-bg);
-      border-color: #86efac;
+      border-color: var(--success-border);
     }
     .day-title {
       font-weight: 700;
       font-size: 0.92rem;
       margin-bottom: 4px;
+      color: var(--text);
     }
     .day-meta {
       font-size: 0.8rem;
-      color: #4b5563;
+      color: #575049;
       margin-bottom: 8px;
       min-height: 2.2em;
     }
@@ -175,12 +233,19 @@
       width: 100%;
       padding: 10px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
       background: var(--primary);
       color: #fff;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+    .checkin-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .checkin-btn:active:not(:disabled) {
+      transform: scale(0.99);
     }
     .day-box.checked .checkin-btn {
       background: var(--success);
@@ -194,7 +259,7 @@
       padding: 32px 16px;
       color: var(--muted);
       background: var(--card);
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
     }
     @media (max-width: 520px) {
@@ -206,8 +271,11 @@
 </head>
 <body>
   <div class="container">
-    <h1>2026 神課冬令營｜手機查詢與兩日報到</h1>
-    <div class="subtitle">輸入姓名、區域或家庭代表查詢營隊／組別、寢室與來回交通，並完成第 1 天／第 2 天報到</div>
+    <div class="hero-banner">
+      <div class="hero-tag">WINTER CAMP 2026 ・ 兩日報到</div>
+      <h1>2026 神課冬令營｜手機查詢與報到</h1>
+      <div class="subtitle">輸入姓名、區域或家庭代表查詢營隊／組別、寢室與來回交通，並完成第 1 天／第 2 天報到</div>
+    </div>
 
     <div class="toolbar">
       <input id="searchInput" type="search" placeholder="搜尋姓名、區域、家庭代表、組別、寢室或交通..." />
@@ -371,11 +439,11 @@
               <div>
                 <div class="name-line">
                   <span>${r.name}</span>
-                  <span class="badge">${r.area || "未填區域"}</span>
+                  <span class="badge-area">${r.area || "未填區域"}</span>
                 </div>
                 <div class="family-line">家庭代表：<strong>${r.familyRep || "-"}</strong></div>
               </div>
-              <span class="badge">${r.group || r.classType || "未分組"}</span>
+              <span class="badge-group">${r.group || r.classType || "未分組"}</span>
             </div>
 
             <div class="info-grid">
