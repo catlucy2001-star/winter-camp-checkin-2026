@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 冬令營｜手機查詢與兩日報到系統</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 4px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    input[type="search"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+    }
+    input[type="search"]:focus {
+      border-color: var(--primary);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tab-btn, .refresh-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .core-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .name-line {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .family-line {
+      font-size: 0.88rem;
+      color: #374151;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .info-item .label {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .info-item .val {
+      font-weight: 600;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .day-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafafa;
+    }
+    .day-box.checked {
+      background: var(--success-bg);
+      border-color: #86efac;
+    }
+    .day-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+    .day-meta {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-bottom: 8px;
+      min-height: 2.2em;
+    }
+    .checkin-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .day-box.checked .checkin-btn {
+      background: var(--success);
+    }
+    .checkin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .empty {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 520px) {
+      .info-grid, .checkin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>2026 神課冬令營｜手機查詢與兩日報到</h1>
+    <div class="subtitle">輸入姓名、區域或家庭代表查詢營隊／組別、寢室與來回交通，並完成第 1 天／第 2 天報到</div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="搜尋姓名、區域、家庭代表、組別、寢室或交通..." />
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="all">全部顯示</button>
+        <button class="tab-btn" data-mode="day1">第 1 天報到</button>
+        <button class="tab-btn" data-mode="day2">第 2 天報到</button>
+      </div>
+      <div class="status-bar">
+        <span id="summaryText">正在從 Google 試算表載入資料...</span>
+        <button id="refreshBtn" class="refresh-btn" type="button">重新整理</button>
+      </div>
+    </div>
+
+    <div id="cardsContainer"></div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyLtyZ4QOX395zNzSwOnzUGHSH2ZNsRnIDONw5BKRJl9IVsu5YwR6p7dWiQtYYJApEd/exec";
+
+    let records = [];
+    let currentMode = "all";
+    let busyKeys = new Set();
+
+    function normalizeRecord(raw) {
+      return {
+        id: String(raw["唯一編號"] || "").trim(),
+        name: String(raw["姓名"] || "").trim(),
+        area: String(raw["區域"] || "").trim(),
+        familyRep: String(raw["家庭代表"] || "").trim(),
+        camp: String(raw["報名營隊"] || "").trim(),
+        classType: String(raw["班別"] || "").trim(),
+        group: String(raw["組別"] || "").trim(),
+        dorm: String(raw["住宿選擇"] || "").trim(),
+        room: String(raw["寢室"] || "").trim(),
+        transportOut: String(raw["交通去程"] || "").trim(),
+        transportBack: String(raw["交通回程"] || "").trim(),
+        day1Status: String(raw["Day1報到狀態"] || "未報到").trim(),
+        day1Time: String(raw["Day1報到時間"] || "").trim(),
+        day2Status: String(raw["Day2報到狀態"] || "未報到").trim(),
+        day2Time: String(raw["Day2報到時間"] || "").trim(),
+        updatedAt: String(raw["最後更新時間"] || "").trim()
+      };
+    }
+
+    async function fetchRecords() {
+      const summaryEl = document.getElementById("summaryText");
+      summaryEl.textContent = "正在同步試算表資料...";
+      try {
+        const res = await fetch(API_URL, { method: "GET" });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || "讀取失敗");
+        }
+        records = (json.data || []).map(normalizeRecord).filter((r) => r.name);
+        render();
+      } catch (err) {
+        summaryEl.textContent = "同步失敗，請稍後再試";
+        document.getElementById("cardsContainer").innerHTML =
+          `<div class="empty">無法載入資料：${err.message}</div>`;
+      }
+    }
+
+    async function handleCheckin(id, name, day, nextChecked) {
+      const key = `${id}_${day}`;
+      if (busyKeys.has(key)) return;
+      busyKeys.add(key);
+      render();
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ id, name, day, checked: nextChecked })
+        });
+        const json = await res.json();
+        if (!json.ok) {
+          throw new Error(json.error || "寫入失敗");
+        }
+
+        const target = records.find((r) => r.id === id || r.name === name);
+        if (target) {
+          if (day === 1) {
+            target.day1Status = json.status;
+            target.day1Time = json.time;
+          } else {
+            target.day2Status = json.status;
+            target.day2Time = json.time;
+          }
+          target.updatedAt = json.updatedAt || "";
+        }
+      } catch (err) {
+        alert("報到更新失敗：" + err.message);
+      } finally {
+        busyKeys.delete(key);
+        render();
+      }
+    }
+
+    function render() {
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const container = document.getElementById("cardsContainer");
+
+      const filtered = records.filter((r) => {
+        if (!kw) return true;
+        return [
+          r.name, r.area, r.familyRep, r.camp, r.classType,
+          r.group, r.dorm, r.room, r.transportOut, r.transportBack
+        ].some((v) => v.toLowerCase().includes(kw));
+      });
+
+      const d1Done = records.filter((r) => r.day1Status === "已報到").length;
+      const d2Done = records.filter((r) => r.day2Status === "已報到").length;
+      document.getElementById("summaryText").textContent =
+        `顯示 ${filtered.length} / ${records.length} 人｜第1天已報到 ${d1Done} 人｜第2天已報到 ${d2Done} 人`;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty">找不到符合的查詢資料，請換個關鍵字試試。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((r) => {
+        const d1Checked = r.day1Status === "已報到";
+        const d2Checked = r.day2Status === "已報到";
+        const d1Busy = busyKeys.has(`${r.id}_1`);
+        const d2Busy = busyKeys.has(`${r.id}_2`);
+
+        const d1Html = `
+          <div class="day-box ${d1Checked ? "checked" : ""}">
+            <div class="day-title">第 1 天報到</div>
+            <div class="day-meta">${d1Checked ? `已報到（${r.day1Time || "時間已記錄"}）` : "尚未報到"}</div>
+            <button class="checkin-btn" ${d1Busy ? "disabled" : ""}
+              onclick="handleCheckin('${r.id}', '${r.name.replace(/'/g, "\\'")}', 1, ${!d1Checked})">
+              ${d1Busy ? "同步中..." : (d1Checked ? "取消第 1 天報到" : "確認第 1 天報到")}
+            </button>
+          </div>`;
+
+        const d2Html = `
+          <div class="day-box ${d2Checked ? "checked" : ""}">
+            <div class="day-title">第 2 天報到</div>
+            <div class="day-meta">${d2Checked ? `已報到（${r.day2Time || "時間已記錄"}）` : "尚未報到"}</div>
+            <button class="checkin-btn" ${d2Busy ? "disabled" : ""}
+              onclick="handleCheckin('${r.id}', '${r.name.replace(/'/g, "\\'")}', 2, ${!d2Checked})">
+              ${d2Busy ? "同步中..." : (d2Checked ? "取消第 2 天報到" : "確認第 2 天報到")}
+            </button>
+          </div>`;
+
+        let checkinSection = `<div class="checkin-grid">${d1Html}${d2Html}</div>`;
+        if (currentMode === "day1") {
+          checkinSection = `<div class="checkin-grid" style="grid-template-columns:1fr;">${d1Html}</div>`;
+        } else if (currentMode === "day2") {
+          checkinSection = `<div class="checkin-grid" style="grid-template-columns:1fr;">${d2Html}</div>`;
+        }
+
+        const campGroupText = [r.camp, r.classType, r.group].filter(Boolean).join(" ／ ") || "-";
+        const dormRoomText = [r.dorm, r.room].filter(Boolean).join(" ・ ") || "未安排寢室";
+
+        return `
+          <div class="card">
+            <div class="core-header">
+              <div>
+                <div class="name-line">
+                  <span>${r.name}</span>
+                  <span class="badge">${r.area || "未填區域"}</span>
+                </div>
+                <div class="family-line">家庭代表：<strong>${r.familyRep || "-"}</strong></div>
+              </div>
+              <span class="badge">${r.group || r.classType || "未分組"}</span>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="label">報名營隊／班別／組別</div>
+                <div class="val">${campGroupText}</div>
+              </div>
+              <div class="info-item">
+                <div class="label">查詢寢室（住宿／房號或床位）</div>
+                <div class="val">${dormRoomText}</div>
+              </div>
+              <div class="info-item">
+                <div class="label">交通去程</div>
+                <div class="val">${r.transportOut || "-"}</div>
+              </div>
+              <div class="info-item">
+                <div class="label">交通回程</div>
+                <div class="val">${r.transportBack || "-"}</div>
+              </div>
+            </div>
+
+            ${checkinSection}
+          </div>`;
+      }).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("refreshBtn").addEventListener("click", fetchRecords);
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        render();
+      });
+    });
+
+    fetchRecords();
+  </script>
+</body>
+</html>
